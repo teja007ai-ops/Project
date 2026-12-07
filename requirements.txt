@@ -12,3 +12,4 @@ chromadb
 
 ragas
 pandas
+
