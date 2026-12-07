@@ -1,0 +1,14 @@
+faiss-cpu
+langchain
+langchain-community
+langchain-groq
+langchain-huggingface
+sentence-transformers
+pymupdf
+python_dotenv
+pathlib
+
+chromadb
+
+ragas
+pandas
