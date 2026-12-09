@@ -33,7 +33,7 @@ DB_PATH = BASE_DIR / "data" / "faiss_db"/SAMPLE_PDF_PATH.stem
 pdf_exists = Path(SAMPLE_PDF_PATH).exists()
 _ACTIVE_PDF_PATH  = SAMPLE_PDF_PATH
 
-load_dotenv(BASE_DIR/".env")
+load_dotenv(BASE_DIR/".env",override = True)
 api_key = os.getenv("GROQ_API_KEY")
 
 
@@ -147,8 +147,19 @@ def answer_question_with_trace(question: str, pdf_path: Path = SAMPLE_PDF_PATH) 
     messages.append(toolmessages)
     messages.append(HumanMessage(content="Synthesize the final answer to the user's question using ONLY the retrieved context above. Do not call any tools. Cite exact [Page: X] numbers."))
 
+    # Fix 1: Build a fresh, tool-free message list for Pass 2 synthesis.
+    # Why: Reusing `messages` keeps the Pass 1 SystemMessage ("You MUST call search_vec_db")
+    # and the prior `tool_calls` AIMessage in history. When retrieved chunks lack an exact
+    # answer, Groq's `openai/gpt-oss-20b` tries to emit a second tool call to search again,
+    # triggering a 400 BadRequestError ("Tool choice is none, but model called a tool")
+    # because `base_llm` has no tools bound. Isolating Pass 2 with a clean SystemMessage
+    # and raw context guarantees text-only synthesis with zero tool-call attempts.
+    second_passmsg_list  = [
+        SystemMessage(content = "answer using only the provided context, cite [Page: X], and if the data is missing, state that it wasn't found in the retrieved excerpts."),
+        HumanMessage(content = f"Context:\n{tool_output} \n\nQuestion: {question}")
+    ]
+    final_msg = base_llm.invoke(second_passmsg_list)
 
-    final_msg = base_llm.invoke(messages)
     if not final_msg.content:
         logger.warning("The llm returned an empty response")
 

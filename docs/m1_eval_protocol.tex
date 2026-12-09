@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Module M1: Research Design \& Evaluation Protocol}
+\author{Team CSM-B12 --- Multi-Agent Financial Research System}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{M1.1 Research Questions \& Numeric Targets}
+To evaluate our multi-agent SEC filing system against manual analysis and a zero-retrieval LLM baseline, we track the following research questions and quantitative targets:
+
+\begin{itemize}
+    \item \textbf{RQ1 (Groundedness / Citation Reliability):} Can retrieval-augmented tool calls eliminate financial hallucinations compared to a zero-retrieval LLM? \\
+    \textit{Target:} RAGAS Faithfulness $\ge 0.90$.
+    \item \textbf{RQ2 (Retrieval Quality on Financial Reports):} How does chunking strategy affect retrieval of dense tables and footnotes in 10-K/10-Q filings? \\
+    \textit{Target:} RAGAS Context Precision $\ge 0.75$ (improving on the M0 fixed-chunk baseline of $0.200$).
+    \item \textbf{RQ3 (Speed vs.\ Manual Reading):} How much latency reduction does cached vector/structured retrieval achieve over manual PDF inspection? \\
+    \textit{Target:} $< 15\text{ s}$ per query once indexed (vs.\ several minutes per question manually).
+\end{itemize}
+
+\section{M1.2 Chunking Variants (Yepes et al., arXiv:2402.05131)}
+Following Yepes et al.\ (\textit{Financial Report Chunking for Effective Retrieval-Augmented Generation}), fixed-size splitting frequently breaks financial tables and separates headers from numeric rows. We compare three chunking configurations in our protocol:
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Variant} & \textbf{Strategy} & \textbf{Metadata Preserved} & \textbf{Expected Tradeoff} \\ \midrule
+\textbf{V0 (M0 Baseline)} & \texttt{RecursiveCharacterTextSplitter} (1000 / 200) & 1-indexed PDF page & Fast on CPU, but splits tables; achieved $0.200$ Context Precision. \\
+\textbf{V1 (Page-Level)} & Full PDF page per chunk & 1-indexed PDF page & Preserves full-page tables, but increases context noise. \\
+\textbf{V2 (Section / Element)} & Structural / layout-aware parsing (M2: Docling / Unstructured) & Section title + table intact & Keeps multi-row financial tables and headers together. \\
+\bottomrule
+\end{tabular}
+\caption{Chunking strategies evaluated under the M1/M2 protocol.}
+\end{table}
+
+\section{M1.3 RAGAS Metric Definitions}
+Using \texttt{ragas==0.4.4} (\texttt{ragas.metrics.collections}) with \texttt{openai/gpt-oss-20b} via Groq as the judge LLM (\texttt{llm\_factory}), we compute two core metrics:
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Metric} & \textbf{Formula} & \textbf{Inputs Required} \\ \midrule
+\textbf{Faithfulness} & $\dfrac{|\text{Claims in } R \text{ supported by } C|}{|\text{Total claims in } R|}$ & \texttt{user\_input}, \texttt{response} ($R$), \texttt{retrieved\_contexts} ($C$) \\
+\addlinespace
+\textbf{Context Precision} & $\dfrac{\sum_{k=1}^{K} \left(\text{Precision}@k \times v_k\right)}{\sum_{k=1}^{K} v_k}$ & \texttt{user\_input}, \texttt{retrieved\_contexts} ($C$), \texttt{reference} (Ground Truth) \\
+\bottomrule
+\end{tabular}
+\caption{RAGAS evaluation metrics, formulas, and required fields.}
+\end{table}
+
+\section{M1.4 Empirical Baselines (Pilot Run on FinanceBench)}
+We executed a 5-question pilot batch from \texttt{financebench\_open\_source.jsonl} (\texttt{scripts/m1\_financebench\_run.py}) across Boeing FY2022 10-K, Pfizer Q2 2023 10-Q, and MGM Resorts H1 FY2023 10-Q, outputting \texttt{data/m1\_baseline\_results.csv}.
+
+\begin{itemize}
+    \item \textbf{Baseline A (Manual PDF Reading):} Testing just the first 10-K question manually required several minutes of scrolling and keyword searching, confirming manual extraction does not scale across multiple filings.
+    \item \textbf{Baseline B (Zero-Retrieval LLM, \texttt{openai/gpt-oss-20b}):} Mean latency $3,254.7\text{ ms}$. Produced confident hallucinations on filing-specific numbers (e.g., guessing $\$1,500\text{M}$ vs.\ $\$77.78\text{M}$ ground truth for Pfizer's Upjohn spin-off, and ``Europe $\sim$15\%'' vs.\ ``Developed Rest of the World'' for Pfizer Q2 2023) and returned an empty/\texttt{nan} response on MGM short-term investments.
+    \item \textbf{M0 Baseline RAG (V0 Chunking, $k=4$, \texttt{BAAI/bge-small-en-v1.5}):} Mean Faithfulness $= \mathbf{0.893}$, Mean Context Precision $= \mathbf{0.200}$, Mean RAG latency $= 17,678.4\text{ ms}$ (dropping to $1,535.4\text{ ms}$ on cached repeat queries).
+\end{itemize}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{FinanceBench ID} & \textbf{Question Type} & \textbf{Faithfulness} & \textbf{Context Precision} & \textbf{RAG Latency (ms)} \\ \midrule
+\texttt{financebench\_id\_01290} & \texttt{domain-relevant} & 1.000 & 0.000 & 8,641.40 \\
+\texttt{financebench\_id\_01091} & \texttt{domain-relevant} & 1.000 & 0.000 & 1,535.37 \\
+\texttt{financebench\_id\_00283} & \texttt{novel-generated} & 1.000 & 0.000 & 7,886.34 \\
+\texttt{financebench\_id\_00724} & \texttt{novel-generated} & 0.800 & 0.000 & 15,187.81 \\
+\texttt{financebench\_id\_00407} & \texttt{novel-generated} & 0.667 & 1.000 & 55,141.17 \\
+\midrule
+\textbf{Mean (N = 5)} & --- & \textbf{0.893} & \textbf{0.200} & \textbf{17,678.42} \\
+\bottomrule
+\end{tabular}
+\caption{M0 Baseline RAG scores on the 5-question FinanceBench pilot (\texttt{data/m1\_baseline\_results.csv}).}
+\end{table}
+
+\textbf{Key Conclusion:} Our Pass 2 synthesis prompt keeps Faithfulness high ($0.893$) by abstaining when evidence is missing, while Context Precision ($0.200$) proves that fixed-size $1000/200$ chunking with $k=4$ is the primary bottleneck---motivating section- and table-aware ingestion in Module M2.
+
+\end{document}
