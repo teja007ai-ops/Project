@@ -1,0 +1,6 @@
+company,ticker,form_type,filing_year,accession_number,file_path,file_size_bytes
+Apple Inc.,AAPL,10-K,2026,0000320193-26-000026,data\edgar_filings\sec-edgar-filings\AAPL\10-K\0000320193-26-000026\primary-document.html,1650118
+Microsoft Corp.,MSFT,10-K,2026,0001193125-26-323660,data\edgar_filings\sec-edgar-filings\MSFT\10-K\0001193125-26-323660\primary-document.html,8585616
+NVIDIA Corp.,NVDA,10-K,2026,0001045810-26-000021,data\edgar_filings\sec-edgar-filings\NVDA\10-K\0001045810-26-000021\primary-document.html,1967931
+Alphabet Inc.,GOOGL,10-K,2026,0001652044-26-000018,data\edgar_filings\sec-edgar-filings\GOOGL\10-K\0001652044-26-000018\primary-document.html,2616614
+Meta Platforms Inc.,META,10-K,2026,0001628280-26-003942,data\edgar_filings\sec-edgar-filings\META\10-K\0001628280-26-003942\primary-document.html,2371865

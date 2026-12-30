@@ -1,0 +1,6 @@
+ticker,accession_number,concept,xbrl_value,extractor
+AAPL,0000320193-26-000026,us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax,"355,533",inline_xbrl_fallback
+AAPL,0000320193-26-000026,us-gaap:NetIncomeLoss,"132,175",inline_xbrl_fallback
+AAPL,0000320193-26-000026,us-gaap:CashAndCashEquivalentsAtCarryingValue,"36,305",inline_xbrl_fallback
+AAPL,0000320193-26-000026,us-gaap:Assets,"404,548",inline_xbrl_fallback
+AAPL,0000320193-26-000026,us-gaap:Liabilities,"292,455",inline_xbrl_fallback

@@ -1,0 +1,47 @@
+{
+  "doc_name": "Pfizer_2023Q2_10Q",
+  "sections": [
+    {
+      "item": "ITEM 1.",
+      "title": "FINANCIAL STATEMENTS",
+      "start_page": 8,
+      "end_page": 40
+    },
+    {
+      "item": "ITEM 2.",
+      "title": "MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF",
+      "start_page": 41,
+      "end_page": 62
+    },
+    {
+      "item": "ITEM 3.",
+      "title": "QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+      "start_page": 63,
+      "end_page": 63
+    },
+    {
+      "item": "ITEM 4.",
+      "title": "CONTROLS AND PROCEDURES",
+      "start_page": 63,
+      "end_page": 63
+    },
+    {
+      "item": "ITEM 1A.",
+      "title": "RISK FACTORS",
+      "start_page": 64,
+      "end_page": 64
+    },
+    {
+      "item": "ITEM 5.",
+      "title": "OTHER INFORMATION",
+      "start_page": 65,
+      "end_page": 65
+    },
+    {
+      "item": "ITEM 6.",
+      "title": "EXHIBITS",
+      "start_page": 65,
+      "end_page": 72
+    }
+  ]
+}

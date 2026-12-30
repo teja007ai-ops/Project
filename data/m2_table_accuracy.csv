@@ -1,0 +1,12 @@
+doc_name,page,line_item,printed_value,found_in_pdfplumber_table,found_in_page_text
+APPLE_2015_10K,43,Total current assets,"89,378",True,True
+APPLE_2015_10K,43,Total assets,"290,479",True,True
+APPLE_2015_10K,43,Total current liabilities,"80,610",True,True
+APPLE_2015_10K,43,Total liabilities,"171,124",True,True
+APPLE_2015_10K,43,Total shareholders’ equity,"119,355",True,True
+BOEING_2022_10K,57,Total current assets,"109,523",True,True
+BOEING_2022_10K,57,Total assets,"137,100",True,True
+BOEING_2022_10K,57,Inventories,"78,151",True,True
+MGMRESORTS_2023Q2_10Q,11,Corporate bonds,"416,420",True,True
+MGMRESORTS_2023Q2_10Q,11,Short-term investments,"507,726",True,True
+MGMRESORTS_2023Q2_10Q,11,Total debt investments,"509,921",True,True

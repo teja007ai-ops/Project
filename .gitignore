@@ -5,3 +5,9 @@ __pycache__/
 *.pyc
 data/faiss_db/
 data/financebench/
+data/edgar_filings/
+data/uploads/
+data/parsed_pages/
+data/m3_section_chunks.jsonl
+frontend/node_modules/
+frontend/dist/

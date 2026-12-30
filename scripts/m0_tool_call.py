@@ -19,19 +19,17 @@ from langchain_core.tools import tool
 from pydantic import BaseModel,Field
 
 from langchain_groq import ChatGroq
-from langchain_core.messages import SystemMessage,HumanMessage,ToolMessage
-import time,json
+from langchain_core.messages import SystemMessage, HumanMessage
+import time, json
 
 
 CHUNK_SIZE  = 1000
 CHUNK_OVERLAP = 200
 EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
-#Python knows where the main folder is
+# Python knows where the main folder is
 BASE_DIR = Path(__file__).resolve().parent.parent
 SAMPLE_PDF_PATH = BASE_DIR / "data" / "sample_filings" / "APPLE_2015_10K.pdf"
-DB_PATH = BASE_DIR / "data" / "faiss_db"/SAMPLE_PDF_PATH.stem
 pdf_exists = Path(SAMPLE_PDF_PATH).exists()
-_ACTIVE_PDF_PATH  = SAMPLE_PDF_PATH
 
 load_dotenv(BASE_DIR/".env",override = True)
 api_key = os.getenv("GROQ_API_KEY")
@@ -46,22 +44,39 @@ def check_setup():
             if not pdf_exists:
                 raise FileNotFoundError(f"folder path or files in it doesnot exist, path:{SAMPLE_PDF_PATH}")
 
+_EMBEDDINGS: HuggingFaceEmbeddings | None = None
+
+def get_embeddings() -> HuggingFaceEmbeddings:
+    """Returns a cached singleton HuggingFaceEmbeddings instance."""
+    global _EMBEDDINGS
+    if _EMBEDDINGS is None:
+        _EMBEDDINGS = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
+    return _EMBEDDINGS
+
+def _check_pdf_readability(pages: list) -> None:
+    """Samples up to 5 evenly-spaced pages so a single scanned divider won't false-alarm."""
+    if not pages:
+        raise ValueError("PDF contains no readable pages")
+    sample_indices = sorted({int(len(pages) * frac) for frac in (0.2, 0.35, 0.5, 0.65, 0.8)})
+    ratios = []
+    for idx in sample_indices:
+        text = pages[min(idx, len(pages) - 1)].page_content
+        if not text.strip():
+            continue
+        valid = sum(1 for ch in text if ch.isalnum() or ch.isspace())
+        ratios.append(valid / len(text))
+    if not ratios or (sum(ratios) / len(ratios)) < 0.70:
+        raise ValueError("PDF text layer appears corrupted or scanned; OCR preprocessing required")
+
 def chunk_and_store(pdf_path:Path,db_path:Path)->FAISS:
-    embeddings = HuggingFaceEmbeddings(
-            model_name = EMBEDDING_MODEL_NAME
-        )
+    embeddings = get_embeddings()
     if not (db_path/"index.faiss").exists():
         loader = PyMuPDFLoader(
             file_path = str(pdf_path)
         )
         pages = loader.load()
-        sample_text = pages[len(pages) // 2].page_content
-        num_valid_characters = sum(1 for char in sample_text if char.isalnum() or char.isspace())
-        ratio= num_valid_characters/max(len(sample_text), 1)
-        if ratio<0.70:
-            raise ValueError("This file was corrupted")
+        _check_pdf_readability(pages)
 
-        
         splitter = RecursiveCharacterTextSplitter(
             chunk_size = CHUNK_SIZE,
             chunk_overlap = CHUNK_OVERLAP
@@ -82,70 +97,59 @@ _VECTOR_DB: dict[str,FAISS] = {}
 
 def get_vector_db(pdf_path:Path) -> FAISS:
     """Returns the cached FAISS vector store, loading it only once on first call."""
-    global _VECTOR_DB
-    #return vector_db from cache if already exists
     cache_key = pdf_path.stem
-
-    # Return from memory cache if already loaded
-    if not cache_key in _VECTOR_DB:
-        db_path = BASE_DIR/"data"/"faiss_db"/cache_key
-        _VECTOR_DB[cache_key] = chunk_and_store(pdf_path,db_path)
-        return _VECTOR_DB[cache_key]
-
+    if cache_key not in _VECTOR_DB:
+        db_path = BASE_DIR / "data" / "faiss_db" / cache_key
+        _VECTOR_DB[cache_key] = chunk_and_store(pdf_path, db_path)
     return _VECTOR_DB[cache_key]
 
 class FilingSearchInput(BaseModel):
-    query:str =  Field(description = "Financial query string used to retrieve relevant sections and tables from the 10-K filing.")
+    query: str = Field(description="Financial query string used to retrieve relevant sections and tables from the 10-K filing.")
 
-def fetch_chunks(query: str, k: int = 4) -> list[str]:
-    """Core helper that returns the exact list of chunk strings."""
-    vector_db = get_vector_db(_ACTIVE_PDF_PATH)
+def fetch_chunks(query: str, pdf_path: Path, k: int = 4) -> list[str]:
+    """Core helper that returns the exact list of chunk strings for a given PDF."""
+    vector_db = get_vector_db(pdf_path)
     docs = vector_db.similarity_search(query, k=k)
     results = []
     for ans in docs:
-        page_no = ans.metadata.get("page",0)+1
+        page_no = ans.metadata.get("page", 0) + 1
         text = ans.page_content
         results.append(f"[Page: {page_no}]\n{text}")
     return results
 
-@tool(args_schema = FilingSearchInput)
-def search_vec_db(query:str) ->str :
-
-    """Searches the 10-K filing for financial data, revenue, risks, and balance sheet items"""
-      
-    return "\n\n".join(fetch_chunks(query))
+def build_search_tool(pdf_path: Path):
+    """Creates a per-request tool bound to a specific PDF (no global mutable state)."""
+    @tool(args_schema=FilingSearchInput)
+    def search_vec_db(query: str) -> str:
+        """Searches the 10-K filing for financial data, revenue, risks, and balance sheet items."""
+        return "\n\n".join(fetch_chunks(query, pdf_path=pdf_path))
+    return search_vec_db
 
 def answer_question_with_trace(question: str, pdf_path: Path = SAMPLE_PDF_PATH) -> dict:
-    global _ACTIVE_PDF_PATH
-    _ACTIVE_PDF_PATH = pdf_path
+    # Warm up / load FAISS before starting latency timer so cold-start indexing
+    # does not skew per-query retrieval + inference latency.
+    get_vector_db(pdf_path)
+
+    search_tool = build_search_tool(pdf_path)
     base_llm = ChatGroq(
         model = "openai/gpt-oss-20b",
         temperature = 0.0
-        )
-    llm_with_tools = base_llm.bind_tools([search_vec_db],tool_choice = "required")
+    )
+    llm_with_tools = base_llm.bind_tools([search_tool], tool_choice="required")
 
     start_time = time.perf_counter()
     messages = [
-        SystemMessage(content = "You are an expert financial research assistant analyzing  10-K filing. You MUST call search_vec_db to retrieve figures and cite exact [Page: X] tags in your final answer."),
-        HumanMessage(content = question)
-        ]
-    ai_res =llm_with_tools.invoke(messages)
+        SystemMessage(content="You are an expert financial research assistant analyzing a 10-K/10-Q filing. You MUST call search_vec_db to retrieve figures and cite exact [Page: X] tags in your final answer."),
+        HumanMessage(content=question)
+    ]
+    ai_res = llm_with_tools.invoke(messages)
 
     if not ai_res.tool_calls:
-        raise RuntimeError
-
-    else:
-        messages.append(ai_res)
+        raise RuntimeError("Model failed to emit a required tool call")
 
     tool_call = ai_res.tool_calls[0]
-    retrieved_contexts = fetch_chunks(tool_call["args"]["query"])
+    retrieved_contexts = fetch_chunks(tool_call["args"]["query"], pdf_path=pdf_path)
     tool_output = "\n\n".join(retrieved_contexts)
-
-
-    toolmessages = ToolMessage(content = tool_output,tool_call_id = tool_call["id"])
-
-    messages.append(toolmessages)
-    messages.append(HumanMessage(content="Synthesize the final answer to the user's question using ONLY the retrieved context above. Do not call any tools. Cite exact [Page: X] numbers."))
 
     # Fix 1: Build a fresh, tool-free message list for Pass 2 synthesis.
     # Why: Reusing `messages` keeps the Pass 1 SystemMessage ("You MUST call search_vec_db")
@@ -154,9 +158,9 @@ def answer_question_with_trace(question: str, pdf_path: Path = SAMPLE_PDF_PATH) 
     # triggering a 400 BadRequestError ("Tool choice is none, but model called a tool")
     # because `base_llm` has no tools bound. Isolating Pass 2 with a clean SystemMessage
     # and raw context guarantees text-only synthesis with zero tool-call attempts.
-    second_passmsg_list  = [
-        SystemMessage(content = "answer using only the provided context, cite [Page: X], and if the data is missing, state that it wasn't found in the retrieved excerpts."),
-        HumanMessage(content = f"Context:\n{tool_output} \n\nQuestion: {question}")
+    second_passmsg_list = [
+        SystemMessage(content="Answer using only the provided context, cite exact ASCII brackets [Page: X], and if the data is missing, state that it wasn't found in the retrieved excerpts."),
+        HumanMessage(content=f"Context:\n{tool_output}\n\nQuestion: {question}")
     ]
     final_msg = base_llm.invoke(second_passmsg_list)
 

@@ -13,3 +13,7 @@ chromadb
 ragas
 pandas
 
+sec-edgar-downloader
+pytest
+pdfplumber
+fastapi[all]

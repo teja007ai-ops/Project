@@ -1,0 +1,47 @@
+{
+  "doc_name": "MGMRESORTS_2023Q2_10Q",
+  "sections": [
+    {
+      "item": "Item 1.",
+      "title": "Financial Statements",
+      "start_page": 3,
+      "end_page": 26
+    },
+    {
+      "item": "Item 2.",
+      "title": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operat",
+      "start_page": 27,
+      "end_page": 40
+    },
+    {
+      "item": "Item 3.",
+      "title": "Quantitative and Qualitative Disclosures about Market Risk",
+      "start_page": 41,
+      "end_page": 41
+    },
+    {
+      "item": "Item 4.",
+      "title": "Controls and Procedures",
+      "start_page": 42,
+      "end_page": 42
+    },
+    {
+      "item": "Item 1A.",
+      "title": "Risk Factors",
+      "start_page": 43,
+      "end_page": 43
+    },
+    {
+      "item": "Item 5.",
+      "title": "Other Information",
+      "start_page": 43,
+      "end_page": 43
+    },
+    {
+      "item": "Item 6.",
+      "title": "Exhibits",
+      "start_page": 44,
+      "end_page": 62
+    }
+  ]
+}

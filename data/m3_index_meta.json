@@ -1,0 +1,8 @@
+{
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dim": 384,
+  "chunk_size": 1000,
+  "chunk_overlap": 150,
+  "total_chunks": 1631,
+  "index_path": "data\\faiss_db\\m3_section_aware"
+}

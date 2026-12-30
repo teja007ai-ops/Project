@@ -1,0 +1,7 @@
+index_backend,financebench_id,company,year,k,recall_hit,latency_ms,retrieved_pages,top_section
+FAISS (M3 section-aware),financebench_id_01290,BOEING,2022,4,1.0,33.61,"[115, 55, 62, 3]",Item 8. Financial Statements and Supplementary Data
+FAISS (M3 section-aware),financebench_id_01091,BOEING,2022,4,1.0,25.47,"[113, 113, 113, 58]",Item 8. Financial Statements and Supplementary Data
+FAISS (M3 section-aware),financebench_id_00283,PFIZER,2023,4,1.0,24.63,"[41, 37, 14, 49]",ITEM 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF
+FAISS (M3 section-aware),financebench_id_00724,PFIZER,2023,4,1.0,20.52,"[45, 46, 47, 45]",ITEM 2. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF
+FAISS (M3 section-aware),financebench_id_00407,MGMRESORTS,2023,4,1.0,22.38,"[10, 11, 37, 6]",Item 1. Financial Statements
+pgvector (M3.3 pending DATABASE_URL),N/A,N/A,0,4,,,[],Run with PostgreSQL + src/api/schema.sql

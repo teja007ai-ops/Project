@@ -1,0 +1,131 @@
+{
+  "doc_name": "BOEING_2022_10K",
+  "sections": [
+    {
+      "item": "Item 1.",
+      "title": "Business",
+      "start_page": 3,
+      "end_page": 7
+    },
+    {
+      "item": "Item 1A.",
+      "title": "Risk Factors",
+      "start_page": 8,
+      "end_page": 18
+    },
+    {
+      "item": "Item 1B.",
+      "title": "Unresolved Staff Comments",
+      "start_page": 19,
+      "end_page": 19
+    },
+    {
+      "item": "Item 2.",
+      "title": "Properties",
+      "start_page": 20,
+      "end_page": 20
+    },
+    {
+      "item": "Item 3.",
+      "title": "Legal Proceedings",
+      "start_page": 20,
+      "end_page": 20
+    },
+    {
+      "item": "Item 4.",
+      "title": "Mine Safety Disclosures",
+      "start_page": 20,
+      "end_page": 20
+    },
+    {
+      "item": "Item 5.",
+      "title": "Market for Registrant\u2019s Common Equity, Related Stockholder Matters and Issuer Pur",
+      "start_page": 21,
+      "end_page": 21
+    },
+    {
+      "item": "Item 7.",
+      "title": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operat",
+      "start_page": 22,
+      "end_page": 52
+    },
+    {
+      "item": "Item 7A.",
+      "title": "Quantitative and Qualitative Disclosures About Market Risk",
+      "start_page": 53,
+      "end_page": 53
+    },
+    {
+      "item": "Item 8.",
+      "title": "Financial Statements and Supplementary Data",
+      "start_page": 54,
+      "end_page": 125
+    },
+    {
+      "item": "Item 9.",
+      "title": "Changes in and Disagreements with Accountants on Accounting and Financial Disclos",
+      "start_page": 126,
+      "end_page": 126
+    },
+    {
+      "item": "Item 9A.",
+      "title": "Controls and Procedures",
+      "start_page": 126,
+      "end_page": 126
+    },
+    {
+      "item": "Item 9B.",
+      "title": "Other Information",
+      "start_page": 126,
+      "end_page": 126
+    },
+    {
+      "item": "Item 9C.",
+      "title": "Disclosure Regarding Foreign Jurisdictions that Prevent Inspections",
+      "start_page": 126,
+      "end_page": 126
+    },
+    {
+      "item": "Item 10.",
+      "title": "Directors, Executive Officers and Corporate Governance",
+      "start_page": 127,
+      "end_page": 129
+    },
+    {
+      "item": "Item 11.",
+      "title": "Executive Compensation",
+      "start_page": 130,
+      "end_page": 130
+    },
+    {
+      "item": "Item 12.",
+      "title": "Security Ownership of Certain Beneficial Owners and Management and Related Stockh",
+      "start_page": 131,
+      "end_page": 131
+    },
+    {
+      "item": "Item 13.",
+      "title": "Certain Relationships and Related Transactions, and Director Independence",
+      "start_page": 131,
+      "end_page": 131
+    },
+    {
+      "item": "Item 14.",
+      "title": "Principal Accountant Fees and Services",
+      "start_page": 131,
+      "end_page": 131
+    },
+    {
+      "item": "Item 15.",
+      "title": "Exhibits and Financial Statement Schedules",
+      "start_page": 132,
+      "end_page": 134
+    },
+    {
+      "item": "Item 16.",
+      "title": "Form 10-K Summary",
+      "start_page": 135,
+      "end_page": 190
+    }
+  ]
+}

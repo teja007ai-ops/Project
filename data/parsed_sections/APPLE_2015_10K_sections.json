@@ -1,0 +1,125 @@
+{
+  "doc_name": "APPLE_2015_10K",
+  "sections": [
+    {
+      "item": "Item 1.",
+      "title": "Business",
+      "start_page": 3,
+      "end_page": 9
+    },
+    {
+      "item": "Item 1A.",
+      "title": "Risk Factors",
+      "start_page": 10,
+      "end_page": 19
+    },
+    {
+      "item": "Item 1B.",
+      "title": "Unresolved Staff Comments",
+      "start_page": 20,
+      "end_page": 20
+    },
+    {
+      "item": "Item 2.",
+      "title": "Properties",
+      "start_page": 20,
+      "end_page": 20
+    },
+    {
+      "item": "Item 3.",
+      "title": "Legal Proceedings",
+      "start_page": 20,
+      "end_page": 20
+    },
+    {
+      "item": "Item 4.",
+      "title": "Mine Safety Disclosures",
+      "start_page": 20,
+      "end_page": 20
+    },
+    {
+      "item": "Item 5.",
+      "title": "Market for Registrant\u2019s Common Equity, Related Stockholder Matters and Issuer Pur",
+      "start_page": 21,
+      "end_page": 23
+    },
+    {
+      "item": "Item 6.",
+      "title": "Selected Financial Data",
+      "start_page": 24,
+      "end_page": 24
+    },
+    {
+      "item": "Item 7.",
+      "title": "Management\u2019s Discussion and Analysis of Financial Condition and Results of Operat",
+      "start_page": 25,
+      "end_page": 37
+    },
+    {
+      "item": "Item 7A.",
+      "title": "Quantitative and Qualitative Disclosures About Market Risk",
+      "start_page": 38,
+      "end_page": 39
+    },
+    {
+      "item": "Item 8.",
+      "title": "Financial Statements and Supplementary Data",
+      "start_page": 40,
+      "end_page": 72
+    },
+    {
+      "item": "Item 9.",
+      "title": "Changes in and Disagreements with Accountants on Accounting and Financial Disclos",
+      "start_page": 73,
+      "end_page": 73
+    },
+    {
+      "item": "Item 9A.",
+      "title": "Controls and Procedures",
+      "start_page": 73,
+      "end_page": 73
+    },
+    {
+      "item": "Item 9B.",
+      "title": "Other Information",
+      "start_page": 73,
+      "end_page": 73
+    },
+    {
+      "item": "Item 10.",
+      "title": "Directors, Executive Officers and Corporate Governance",
+      "start_page": 74,
+      "end_page": 74
+    },
+    {
+      "item": "Item 11.",
+      "title": "Executive Compensation",
+      "start_page": 74,
+      "end_page": 74
+    },
+    {
+      "item": "Item 12.",
+      "title": "Security Ownership of Certain Beneficial Owners and Management and Related Stockh",
+      "start_page": 74,
+      "end_page": 74
+    },
+    {
+      "item": "Item 13.",
+      "title": "Certain Relationships and Related Transactions, and Director Independence",
+      "start_page": 74,
+      "end_page": 74
+    },
+    {
+      "item": "Item 14.",
+      "title": "Principal Accounting Fees and Services",
+      "start_page": 74,
+      "end_page": 74
+    },
+    {
+      "item": "Item 15.",
+      "title": "Exhibits, Financial Statement Schedules",
+      "start_page": 75,
+      "end_page": 84
+    }
+  ]
+}
